@@ -1,0 +1,89 @@
+
+name: Keep Streamlit Apps Alive
+
+on:
+  schedule:
+    # Her 6 saatte bir çalışır
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  wake-up:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright and Chromium
+        run: |
+          pip install playwright
+          playwright install chromium
+
+      - name: Visit Streamlit Apps
+        env:
+          APP_URLS: |
+            https://breastcancer-shr.streamlit.app/
+            https://credit-card-clustering-shr.streamlit.app/
+            https://credit-score-shr.streamlit.app/
+            https://demand-forecasting-shr.streamlit.app/
+            https://emlak-price-prediction.streamlit.app/
+            https://f-yat-tahmin-shr.streamlit.app/
+            https://facemask-shr.streamlit.app/
+            https://faceland-shr.streamlit.app/
+            https://fashion-shr.streamlit.app/
+            https://fashion-ai-seheraslants.streamlit.app/
+            https://fish-classification-cnn.streamlit.app/
+            https://fish-classification-transferlearning.streamlit.app/
+            https://fish-species-classification-cnn.streamlit.app/
+            https://flowers-shr.streamlit.app/
+            https://fruit-classification-seherasl.streamlit.app/
+            https://fruit-classification-cnn.streamlit.app/
+            https://fruit-classification-transferlearning.streamlit.app/
+            https://geospatial-clustering-shr.streamlit.app/
+            https://german-traffic-sign-ai-shr.streamlit.app/
+            https://grape-disease-detection-ai.streamlit.app/
+            https://grape-cnn.streamlit.app/
+            https://grape-transfer-learning.streamlit.app/
+            https://hisse-tahmini-shr.streamlit.app/
+            https://hotel-reviews-shr.streamlit.app/
+            https://hybrit--neri-shr.streamlit.app/
+            https://maritime-conflict-monitoring-shr.streamlit.app/
+            https://musicclustering-shr.streamlit.app/
+            https://netflixtahmin-shr.streamlit.app/
+            https://rice-classification-cnn-shrr.streamlit.app/
+            https://rice-classification-transferlearning-shr.streamlit.app/
+            https://stockmarket-shr.streamlit.app/
+            https://seheraslantas-titanic-projesi-app-mt81ur.streamlit.app/
+            https://turkiye-salgin-istihbarat-sistemi-uuytf6ko4ox2fwuaveysty.streamlit.app/
+            https://uberanalysis-shr.streamlit.app/
+            https://vehicle-damage-prediction-shr.streamlit.app/
+            https://youtubetrening-shr.streamlit.app/
+        run: |
+          python -c "
+          import os
+          from playwright.sync_api import sync_playwright
+
+          urls = [u.strip() for u in os.environ['APP_URLS'].splitlines() if u.strip()]
+
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page()
+              
+              for url in urls:
+                  print(f'Ziyaret ediliyor: {url}')
+                  try:
+                      page.goto(url, wait_until='networkidle', timeout=60000)
+                      button = page.locator('button:has-text(\"Yes, get this app back up!\")')
+                      if button.count() > 0:
+                          print(f'  -> Uygulama uyuyor, uyandırılıyor...')
+                          button.click()
+                          page.wait_for_timeout(10000)
+                      else:
+                          print(f'  -> Uygulama zaten aktif.')
+                  except Exception as e:
+                      print(f'  -> Hata olustu ({url}): {e}')
+                      
+              browser.close()
+          "
