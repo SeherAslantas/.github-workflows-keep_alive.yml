@@ -24,6 +24,7 @@ jobs:
       - name: Visit Streamlit Apps
         env:
           APP_URLS: |
+            https://ormanyang-ntahmini-shr.streamlit.app/
             https://networksald-r-tahmini-shr.streamlit.app/
             https://heartdisease-shr.streamlit.app/
             https://chestxray-shr.streamlit.app/
